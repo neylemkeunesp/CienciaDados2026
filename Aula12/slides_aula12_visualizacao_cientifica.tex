@@ -1,0 +1,481 @@
+\documentclass[aspectratio=169, 10pt]{beamer}
+\usepackage{beamer_theme_cienciadados2026}
+
+\title[Aula 12 - Visualização Científica]{Ciência dos Dados I: Análise Exploratória}
+\subtitle{Aula 12: Visualização Científica Baseada em Python}
+\author{Prof. Dr. Ney Lemke}
+\institute{UNESP -- Instituto de Biociências de Botucatu (IBB)}
+\date{Versão 2026}
+
+\begin{document}
+
+% ----------------------------------------------------
+% Slide 1: Título
+% ----------------------------------------------------
+\frame{\titlepage}
+
+% ----------------------------------------------------
+% Slide 2: Sumário
+% ----------------------------------------------------
+\begin{frame}{Sumário da Aula}
+  \tableofcontents
+\end{frame}
+
+% ----------------------------------------------------
+% SEÇÃO 0: PRIMEIROS PASSOS PROGRESSIVOS (DADOS REAIS)
+% ----------------------------------------------------
+\section{Primeiros Passos: Do Simples ao Intermediário (Dados Reais)}
+
+\begin{frame}[fragile]{Base Prática: Conjunto \texttt{Automobile price data.csv}}
+  Antes de avançarmos para a visualização científica de artigos, vamos construir a intuição passo a passo com dados reais de \textbf{205 automóveis}:
+  \begin{itemize}
+    \item \textbf{Categóricas}: marca (\texttt{make}), carroceria (\texttt{body-style}), combustível (\texttt{fuel-type}), tração (\texttt{drive-wheels}), aspiração (\texttt{aspiration}).
+    \item \textbf{Numéricas}: preço (\texttt{price}), potência (\texttt{horsepower}), motor (\texttt{engine-size}), peso (\texttt{curb-weight}) e consumo (\texttt{city-mpg}).
+  \end{itemize}
+  \begin{lstlisting}
+import pandas as pd
+import matplotlib.pyplot as plt
+
+df_raw = pd.read_csv('Automobile price data.csv')
+for col in ['price', 'horsepower', 'engine-size', 'curb-weight', 'city-mpg']:
+    df_raw[col] = pd.to_numeric(df_raw[col], errors='coerce')
+
+# Mantem apenas registros completos para os graficos (199 veiculos)
+df_auto = df_raw.dropna(subset=['price', 'horsepower', 'body-style', 'fuel-type']).copy()
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Nível 1: Uma Variável Numérica (Histograma)}
+  \begin{columns}
+    \begin{column}{0.44\textwidth}
+      \begin{block}{Passo 1.1: O mínimo (2 linhas)}
+        \begin{lstlisting}
+plt.hist(df_auto['price'])
+plt.show()
+        \end{lstlisting}
+        Rápido para explorar, mas sem título, rótulos nem unidades.
+      \end{block}
+    \end{column}
+    \begin{column}{0.54\textwidth}
+      \begin{block}{Passo 1.2: Claro e informativo (\texttt{fig, ax})}
+        \begin{lstlisting}
+fig, ax = plt.subplots(figsize=(7, 4))
+ax.hist(df_auto['price'], bins=20,
+        color='#1B4973', edgecolor='white')
+ax.axvline(df_auto['price'].mean(),
+           color='#DC2626', ls='--', label='Media')
+ax.axvline(df_auto['price'].median(),
+           color='#D97706', ls='-', label='Mediana')
+ax.set_title('Distribuicao de Precos')
+ax.set_xlabel('Preco (USD)')
+ax.set_ylabel('Numero de Veiculos')
+ax.legend()
+        \end{lstlisting}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Nível 2: Comparando Categorias (Gráficos de Barras)}
+  Combinamos agregações do Pandas (\texttt{value\_counts} e \texttt{groupby}) com barras verticais (\texttt{bar}) ou horizontais ordenadas (\texttt{barh}):
+  \begin{lstlisting}
+# Preco medio por tipo de carroceria, ordenado do menor para o maior
+preco_medio = df_auto.groupby('body-style')['price'].mean().sort_values()
+
+fig, ax = plt.subplots(figsize=(7.5, 4.0))
+ax.barh(preco_medio.index, preco_medio.values, color='#0E7C86')
+
+for i, valor in enumerate(preco_medio.values):
+    ax.text(valor + 350, i, f'USD {valor:,.0f}', va='center')
+
+ax.set_title('Preco Medio por Tipo de Carroceria')
+ax.set_xlabel('Preco Medio (USD)')
+ax.spines['top'].set_visible(False)
+ax.spines['right'].set_visible(False)
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Nível 3: Relações entre 2 e 3 Variáveis (\texttt{scatter})}
+  \begin{columns}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{2 Variáveis + 3ª Categórica (Cor)}
+        \begin{lstlisting}
+fig, ax = plt.subplots()
+for tipo, cor in [('gas', '#1B4973'),
+                  ('diesel', '#D97706')]:
+    sub = df_auto[df_auto['fuel-type'] == tipo]
+    ax.scatter(sub['horsepower'], sub['price'],
+               color=cor, alpha=0.75, label=tipo)
+ax.set_xlabel('Potencia (HP)')
+ax.set_ylabel('Preco (USD)')
+ax.legend()
+        \end{lstlisting}
+      \end{block}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{3 Variáveis Numéricas (\texttt{colorbar})}
+        \begin{lstlisting}
+fig, ax = plt.subplots()
+sc = ax.scatter(
+    df_auto['horsepower'], df_auto['price'],
+    c=df_auto['city-mpg'], cmap='viridis',
+    s=55, alpha=0.85
+)
+cbar = fig.colorbar(sc, ax=ax)
+cbar.set_label('Consumo Urbano (mpg)')
+ax.set_xlabel('Potencia (HP)')
+ax.set_ylabel('Preco (USD)')
+        \end{lstlisting}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Níveis 4 e 5: Boxplot, Painéis, Tendência e Incerteza}
+  Aumentando um degrau antes da visualização científica avançada:
+  \begin{itemize}
+    \item \textbf{Nível 4 (Boxplot)}: compara mediana, quartis e outliers do preço por carroceria (\texttt{ax.boxplot}).
+    \item \textbf{Nível 5A (Subplots + Tendência)}: dois gráficos lado a lado (\texttt{plt.subplots(1, 2)}) com reta linear via \texttt{np.polyfit(x, y, 1)}.
+    \item \textbf{Nível 5B (Barras de Erro)}: preço médio por tração (\texttt{drive-wheels}) com desvio-padrão (\texttt{yerr}) — mostrando por que reportar apenas a média esconde a dispersão real.
+  \end{itemize}
+  \begin{lstlisting}
+resumo = df_auto.groupby('drive-wheels')['price'].agg(media='mean', desvio='std')
+fig, ax = plt.subplots(figsize=(7, 3.6))
+ax.bar(resumo.index, resumo['media'], yerr=resumo['desvio'], capsize=6, color='#1B4973')
+ax.set_ylabel('Preco (USD)')
+ax.set_title('Preco Medio por Tracao (barras = +/- 1 desvio-padrao)')
+  \end{lstlisting}
+\end{frame}
+
+% ----------------------------------------------------
+% SEÇÃO 1: FUNDAMENTOS
+% ----------------------------------------------------
+\section{Fundamentos da Visualização Científica}
+
+\begin{frame}{O Papel da Visualização na Ciência Moderna}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Instrumento de Descoberta}
+        \begin{itemize}
+          \item Não é mera ``estética'' ou decoração de relatórios.
+          \item Ferramenta cognitiva para formulação de hipóteses, triagem de outliers e validação de modelos teóricos.
+          \item Revela estruturas não capturadas por resumos estatísticos (ex.: Quarteto de Anscombe).
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Visualização Científica vs. Dashboards}
+        \begin{itemize}
+          \item \textbf{Científica}: Rigor experimental, propagação de incerteza, escalas físicas calibradas, integridade matemática.
+          \item \textbf{Comercial}: KPIs instantâneos, agregação executiva, foco estrito em tomada de decisão rápida.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Princípios de Edward Tufte}
+  Em \textit{The Visual Display of Quantitative Information}, Tufte estabelece os cânones da comunicação quantitativa:
+  \begin{itemize}
+    \item \textbf{Data-Ink Ratio}:
+      $$\text{Data-Ink Ratio} = \frac{\text{Tinta dedicada à representação dos dados}}{\text{Tinta total utilizada na figura}}$$
+      \textit{Maximize a proporção de dados; elimine ornamentos desnecessários (``chartjunk'').}
+    \item \textbf{Integridade Gráfica}: O tamanho visual de um efeito gráfico deve corresponder estritamente à magnitude numérica real dos dados.
+      $$\text{Lie Factor} = \frac{\text{Tamanho do efeito exibido no gráfico}}{\text{Tamanho do efeito nos dados}} \approx 1.0$$
+    \item \textbf{Contexto e Rotulagem Completa}: Eixos devem conter grandezas, unidades de medida e notação matemática rigorosa ($\mu\text{m}$, $\text{s}^{-1}$, $\text{GeV}$).
+  \end{itemize}
+\end{frame}
+
+\begin{frame}{A Ciência das Cores: A Falácia do ``Rainbow/Jet''}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{alertblock}{Por que o ``Jet'' é danoso à ciência?}
+        \begin{itemize}
+          \item \textbf{Não-linearidade perceptual}: Mudanças bruscas de matiz (especialmente no amarelo e ciano) criam fronteiras artificiais inexistentes nos dados.
+          \item \textbf{Inacessível}: Ilegível para daltônicos (deuteranopia e protanopia afetam $\approx 8\%$ dos homens).
+          \item Banido por periódicos de ponta (\textit{Nature}, \textit{IEEE Vis}).
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Colormaps Perceptualmente Uniformes}
+        Projetados para que a distância perceptiva $\Delta E$ seja estritamente proporcional ao $\Delta$ dos dados:
+        \begin{itemize}
+          \item \textbf{Viridis}: Padrão universal seguro e elegante.
+          \item \textbf{Plasma / Inferno / Magma}: Altíssimo contraste em luminância.
+          \item \textbf{Cividis}: Otimizado matematicamente para visão normal e daltônica.
+          \item \textbf{Coolwarm / Seismic}: Divergentes simétricos em torno do zero.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{Padrões de Publicação Internacional (Nature / Science / IEEE)}
+  \begin{itemize}
+    \item \textbf{Formato Vetorial}: Figuras para submissão devem ser exportadas prioritariamente em \textbf{PDF} ou \textbf{SVG} (resolução infinita para diagramação).
+    \item \textbf{Resolução Matricial}: Se a exportação em raster for obrigatória (fotomicrografias, tomografias), utilize resolução mínima de \textbf{300 DPI} (ou 600 DPI para linhas).
+    \item \textbf{Notação Matemática LaTeX}: Utilize strings brutas \texttt{r'\$\textbackslash alpha\_\{med\}\$'} integradas ao renderizador Matplotlib.
+    \item \textbf{Dimensionamento Físico Real}: Configure o tamanho em polegadas de acordo com a largura da coluna da revista (ex.: $3.5''$ para coluna única, $7.0''$ para página inteira).
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------
+% SEÇÃO 2: O ECOSSISTEMA PYTHON
+% ----------------------------------------------------
+\section{O Espectro de Alternativas em Python}
+
+\begin{frame}{Taxonomia das Bibliotecas de Visualização}
+  \begin{table}
+    \footnotesize
+    \begin{tabular}{lp{3.5cm}p{3.5cm}l}
+      \toprule
+      \textbf{Ferramenta} & \textbf{Paradigma Principal} & \textbf{Melhor Caso de Uso} & \textbf{Publicação?} \\
+      \midrule
+      \textbf{Matplotlib} & Orientado a Objetos (Baixo nível) & Artigos, relatórios científicos, controle milimétrico & Padrão Ouro \\
+      \textbf{Seaborn} & Declarativo (Estatístico/Pandas) & Análise exploratória rápida, distribuições, matrizes de correlação & Excelente \\
+      \textbf{Plotly} & Declarativo / Interativo Web & Exploração dinâmica de dados, superfícies 3D no navegador & Boa / Digital \\
+      \textbf{PyVista} & 3D Volumétrico / Malhas VTK & Física Médica (CT/MRI), CFD, mecânica de sólidos & Especializada \\
+      \textbf{Datashader} & Rasterização Dinâmica em Pipeline & Séries massivas ($> 10^7$ pontos) sem subamostragem & Big Data \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+% ----------------------------------------------------
+% SEÇÃO 3: MATPLOTLIB
+% ----------------------------------------------------
+\section{Matplotlib: Controle Preciso e Publicação}
+
+\begin{frame}[fragile]{Anatomia da Interface Orientada a Objetos (OO)}
+  Sempre utilize a separação explícita entre o canvas (\texttt{Figure}) e o sistema de coordenadas (\texttt{Axes}):
+  \begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Instanciacao canonica
+fig, ax = plt.subplots(figsize=(6.5, 4.0), dpi=150)
+
+# Renderizacao com barras de erro experimentais
+x = np.linspace(1, 10, 15)
+y_obs = 5.0 * np.exp(-0.25 * x) + np.random.normal(0, 0.1, size=len(x))
+y_err = 0.15 * np.ones_like(x)
+
+ax.errorbar(x, y_obs, yerr=y_err, fmt='o', color='#1B4973',
+            ecolor='#64748B', elinewidth=1.2, capsize=3, label=r'Medicoes ($N=15$)')
+
+ax.set_xlabel(r'Tempo de Decaimento $t$ (ms)', fontsize=11)
+ax.set_ylabel(r'Intensidade Relativa $I(t)$ (u.a.)', fontsize=11)
+ax.grid(True, linestyle='--', alpha=0.5)
+ax.legend(frameon=True, facecolor='white', framealpha=0.9)
+fig.savefig('decaimento.pdf', bbox_inches='tight')
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Painéis Compostos e Resíduos com GridSpec}
+  O padrão mais respeitado em física experimental: Dados + Ajuste Teórico no painel principal, com os resíduos ($y - \hat{y}$) no painel inferior acoplado.
+  \begin{lstlisting}
+from matplotlib.gridspec import GridSpec
+
+fig = plt.figure(figsize=(7, 5), dpi=150)
+gs = GridSpec(2, 1, height_ratios=[3, 1], hspace=0.08)
+
+ax_main = fig.add_subplot(gs[0])
+ax_res  = fig.add_subplot(gs[1], sharex=ax_main)
+
+# Painel Superior: Curva + Incerteza
+ax_main.plot(x, y_fit, color='#D97706', lw=2, label=r'Modelo Teórico')
+ax_main.errorbar(x, y_obs, yerr=y_err, fmt='o', color='#0F2545', capsize=2)
+ax_main.tick_params(labelbottom=False) # remove labels no topo
+
+# Painel Inferior: Residuos Normalizados
+ax_res.axhline(0, color='gray', linestyle='--', lw=1)
+ax_res.scatter(x, y_obs - y_fit, color='#0E7C86', s=25)
+ax_res.set_xlabel(r'Tempo $t$ (s)')
+ax_res.set_ylabel(r'Resíduos $\Delta$')
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Campos Bidimensionais e Vetoriais}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{Campos Escalares (\texttt{contourf})}
+        Distribuições espaciais de dose, potencial ou temperatura:
+        \begin{lstlisting}
+X, Y = np.meshgrid(x, y)
+Z = np.sin(X) * np.cos(Y)
+
+cs = ax.contourf(X, Y, Z, levels=20, cmap='viridis')
+lines = ax.contour(X, Y, Z, levels=10, colors='black', linewidths=0.5)
+ax.clabel(lines, inline=True, fontsize=8)
+cbar = fig.colorbar(cs, ax=ax)
+cbar.set_label(r'Potencial Eletrostatico $\Phi$ (V)')
+        \end{lstlisting}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Campos Vetoriais (\texttt{streamplot})}
+        Linhas de força e escoamentos:
+        \begin{lstlisting}
+# Gradiente de potencial -> Campo Eletrico
+Ey, Ex = np.gradient(-Z)
+
+ax.streamplot(X, Y, Ex, Ey, color='#0F2545',
+              density=1.2, linewidth=0.8,
+              arrowsize=0.8)
+ax.set_aspect('equal')
+        \end{lstlisting}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------
+% SEÇÃO 4: SEABORN
+% ----------------------------------------------------
+\section{Seaborn: Visualização Estatística Avançada}
+
+\begin{frame}[fragile]{Mapeamento Semântico e Distribuições Reais}
+  O Seaborn traduz hipóteses biológicas e experimentais diretamente a partir de DataFrames:
+  \begin{lstlisting}
+import seaborn as sns
+
+# Ajuste global de tema cientifico
+sns.set_theme(style='ticks', font_scale=1.1)
+
+fig, axes = plt.subplots(1, 2, figsize=(11, 4.5))
+
+# 1. Distribuicao bivariada com densidade de contorno (KDE)
+sns.kdeplot(data=df, x='engine-size', y='price', hue='fuel-type',
+            fill=True, alpha=0.3, ax=axes[0])
+axes[0].set_title('Densidade Contínua de Probabilidade')
+
+# 2. Incerteza amostral: Violin plot com pontos brutos sobrepostos
+sns.violinplot(data=df, x='body-style', y='price', inner='quartile', ax=axes[1], palette='Blues')
+sns.stripplot(data=df, x='body-style', y='price', color='black', alpha=0.4, size=4, ax=axes[1])
+axes[1].set_title('Distribuição + Observações Individuais')
+sns.despine() # Remove bordas superior e direita (Tufte style)
+  \end{lstlisting}
+\end{frame}
+
+\begin{frame}[fragile]{Mapas de Calor Hierárquicos (Clustermap)}
+  Em bioinformática e física estatística, matrizes de correlação ganham poder analítico quando combinadas com agrupamento hierárquico (*hierarchical clustering*):
+  \begin{lstlisting}
+corr = df[['price', 'horsepower', 'engine-size', 'curb-weight', 'city-mpg']].corr()
+
+# Agrupamento nao-supervisionado com dendrogramas
+g = sns.clustermap(
+    corr,
+    annot=True,
+    cmap='coolwarm',
+    vmin=-1, vmax=1,
+    center=0,
+    linewidths=0.5,
+    figsize=(6, 6)
+)
+g.fig.suptitle('Estrutura de Co-variância e Agrupamento de Atributos', y=1.02)
+  \end{lstlisting}
+  \begin{itemize}
+    \item Agrupa variáveis automaticamente pelo grau de similaridade métrica.
+  \end{itemize}
+\end{frame}
+
+% ----------------------------------------------------
+% SEÇÃO 5: PLOTLY & INTERATIVIDADE
+% ----------------------------------------------------
+\section{Plotly: Interatividade e Visualização 3D}
+
+\begin{frame}[fragile]{Interatividade como Ferramenta de Laboratório}
+  Quando o cientista precisa inspecionar medições pontuais, espectros ou regiões de interesse:
+  \begin{lstlisting}
+import plotly.graph_objects as go
+
+# Superficie 3D de energia potencial
+fig = go.Figure(data=[go.Surface(
+    z=Z, x=x, y=y,
+    colorscale='Viridis',
+    contours_z=dict(show=True, usecolormap=True, highlightcolor="limegreen", project_z=True)
+)])
+
+fig.update_layout(
+    title='Superfície Tridimensional de Energia Livre $G(x,y)$',
+    scene=dict(
+        xaxis_title=r'Coordenada Reacional X',
+        yaxis_title=r'Coordenada Reacional Y',
+        zaxis_title=r'Energia Livre (kJ/mol)'
+    ),
+    width=800, height=550
+)
+# fig.show() -> Renderiza objeto interativo com pan, zoom e rotacao livre
+  \end{lstlisting}
+\end{frame}
+
+% ----------------------------------------------------
+% SEÇÃO 6: ALTERNATIVAS ESPECIALIZADAS
+% ----------------------------------------------------
+\section{Alternativas Especializadas}
+
+\begin{frame}{Além do 2D Tradicional: O Futuro da Computação Visual}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{PyVista (Física Médica \& Engenharias)}
+        \begin{itemize}
+          \item Construído sobre o VTK (Visualization Toolkit).
+          \item Visualização de volumes médicos (arquivos DICOM, tomografias computadorizadas, fatias axiais/coronais).
+          \item Malhas de elementos finitos e geometrias 3D complexas.
+        \end{itemize}
+      \end{block}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Datashader (Big Data Científico)}
+        \begin{itemize}
+          \item Supera o gargalo do navegador e da memória ao plotar $> 10^7$ partículas ou eventos.
+          \item Renderização no lado do servidor em pixels dinâmicos, evitando sobreposição artificial (*overplotting*).
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ----------------------------------------------------
+% SEÇÃO 7: EXERCÍCIOS E CLASSROOM
+% ----------------------------------------------------
+\section{Lista de Exercícios e Google Classroom}
+
+\begin{frame}{Atividade Prática Avaliativa (Lista de Exercícios)}
+  Cada estudante deverá clonar o caderno oficial no Google Colab, resolver as questões e submeter o arquivo final no Google Classroom:
+  \begin{enumerate}
+    \item \textbf{Exercício 1 (Princípios de Tufte \& Refatoração)}: Diagnosticar defeitos graves de integridade gráfica e redesenhar o gráfico aplicando razão data-ink e mapas perceptualmente uniformes.
+    \item \textbf{Exercício 2 (Publicação Científica)}: Gerar uma figura multipainel com GridSpec: curva de calibração instrumental com barras de erro + painel inferior de resíduos do ajuste.
+    \item \textbf{Exercício 3 (Mapeamento de Campo Escalar 2D)}: Simulação de gradiente de temperatura ou dose de radiação com \texttt{contourf}, curvas de nível rotuladas e colorbar calibrada.
+    \item \textbf{Exercício 4 (Exploração Estatística com Seaborn)}: Análise multivariada com boxplot/violinplot e matriz de correlação anotada.
+    \item \textbf{Exercício 5 (Visualização 3D Interativa)}: Superfície de potencial interativa em Plotly com rotação livre.
+  \end{enumerate}
+\end{frame}
+
+\begin{frame}{Critérios de Avaliação (Rubrica de 0 a 10)}
+  \begin{table}
+    \footnotesize
+    \begin{tabular}{lp{8.5cm}c}
+      \toprule
+      \textbf{Critério} & \textbf{Descrição do Desempenho Esperado} & \textbf{Pontos} \\
+      \midrule
+      \textbf{Rigor Científico} & Eixos com grandezas, unidades e símbolos LaTeX apropriados; barras de erro corretas. & 2.5 \\
+      \textbf{Integridade Visual} & Uso estrito de colormaps uniformes (Viridis/Plasma); eliminação de chartjunk. & 2.0 \\
+      \textbf{Qualidade de Código} & Abordagem OO (\texttt{fig, ax}), código legível, modular e executável de ponta a ponta. & 2.5 \\
+      \textbf{Compreensão Multivariada} & Interpretação correta das distribuições e correlações estatísticas. & 1.5 \\
+      \textbf{Interatividade 3D} & Configuração fluida de superfícies interativas em Plotly. & 1.5 \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
+
+\begin{frame}{Resumo e Próximos Passos}
+  \begin{itemize}
+    \item A visualização científica é uma linguagem de precisão matemática e respeito perceptual.
+    \item Escolha a ferramenta pelo objetivo: \textbf{Matplotlib} para artigos; \textbf{Seaborn} para exploração estatística; \textbf{Plotly} para interatividade de bancada.
+    \item \textbf{Entrega no Google Classroom}: Consulte o enunciado detalhado e submeta seu caderno \texttt{.ipynb} preenchido até a data limite indicada na plataforma.
+  \end{itemize}
+\end{frame}
+
+\end{document}
