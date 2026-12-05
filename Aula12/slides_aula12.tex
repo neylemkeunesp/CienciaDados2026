@@ -7,6 +7,35 @@
 \institute{UNESP -- Instituto de Biociências de Botucatu (IBB)}
 \date{Versão 2026}
 
+% Macro auxiliar para os paineis do Quarteto de Anscombe
+\newcommand{\anscombepanel}[4]{%
+  \begin{scope}[shift={(#1,#2)}]
+    % Area de plotagem: x in [2,20] -> [0, 3.24], y in [2,14] -> [0, 2.16] (0.18 cm/unidade)
+    \filldraw[panel] (0,0) rectangle (3.24,2.16);
+    % Grade sutil e marcas de eixo
+    \foreach \gx in {4,8,12,16,20} {
+      \pgfmathsetmacro{\px}{(\gx-2)*0.18}
+      \draw[gridline] (\px,0) -- (\px,2.16);
+      \node[below, font=\tiny, text=cdGray] at (\px,0) {\gx};
+    }
+    \foreach \gy in {4,8,12} {
+      \pgfmathsetmacro{\py}{(\gy-2)*0.18}
+      \draw[gridline] (0,\py) -- (3.24,\py);
+      \node[left, font=\tiny, text=cdGray] at (0,\py) {\gy};
+    }
+    % Reta de regressao identica: y = 3 + 0.5*x (x in [2,20] -> y in [4,13])
+    \draw[regline] (0,{(4-2)*0.18}) -- (3.24,{(13-2)*0.18});
+    % Pontos de dados
+    \foreach \x/\y in {#4} {
+      \pgfmathsetmacro{\px}{(\x-2)*0.18}
+      \pgfmathsetmacro{\py}{(\y-2)*0.18}
+      \filldraw[pt] (\px,\py) circle (1.8pt);
+    }
+    % Titulo do painel
+    \node[above, font=\scriptsize\bfseries, text=cdDarkBlue] at (1.62,2.18) {#3};
+  \end{scope}
+}
+
 \begin{document}
 
 % ----------------------------------------------------
@@ -43,6 +72,95 @@ for col in ['price', 'horsepower', 'engine-size', 'curb-weight', 'city-mpg']:
 # Mantem apenas registros completos para os graficos (199 veiculos)
 df_auto = df_raw.dropna(subset=['price', 'horsepower', 'body-style', 'fuel-type']).copy()
   \end{lstlisting}
+\end{frame}
+
+\begin{frame}{Estrutura do Matplotlib: \texttt{Figure}, \texttt{Axes}, \texttt{Axis} e \texttt{Artists}}
+  \begin{columns}[T]
+    \begin{column}{0.55\textwidth}
+      \centering
+      \begin{tikzpicture}[scale=0.56, every node/.style={transform shape}]
+        % Figure (canvas externo)
+        \filldraw[fill=cdBgLight, draw=cdDarkBlue, dashed, line width=1pt, rounded corners=4pt]
+          (0,0) rectangle (11.80,5.95);
+        \node[anchor=north west, font=\scriptsize\bfseries, text=cdDarkBlue]
+          at (0.16,5.80) {\texttt{Figure} (\texttt{fig}) --- página / canvas};
+
+        % Area do Axes
+        \filldraw[fill=white, draw=cdMedBlue, line width=1.1pt]
+          (1.20,1.05) rectangle (5.70,4.15);
+        \node[anchor=south, font=\scriptsize\bfseries, text=cdDarkBlue]
+          at (3.45,4.24) {Título (\texttt{ax.set\_title})};
+
+        % Grade discreta
+        \foreach \gx in {2.10,3.00,3.90,4.80} {
+          \draw[cdGray!25, dashed, line width=0.4pt] (\gx,1.05) -- (\gx,4.15);
+        }
+        \foreach \gy in {1.825,2.60,3.375} {
+          \draw[cdGray!25, dashed, line width=0.4pt] (1.20,\gy) -- (5.70,\gy);
+        }
+
+        % Ticks nos eixos X e Y
+        \foreach \gx/\lbl in {1.20/0, 2.10/2, 3.00/4, 3.90/6, 4.80/8, 5.70/10} {
+          \draw[cdMedBlue, line width=0.7pt] (\gx,1.05) -- (\gx,0.93);
+          \node[below, font=\tiny, text=cdGray] at (\gx,0.92) {\lbl};
+        }
+        \foreach \gy/\lbl in {1.05/0, 1.825/2, 2.60/4, 3.375/6, 4.15/8} {
+          \draw[cdMedBlue, line width=0.7pt] (1.20,\gy) -- (1.08,\gy);
+          \node[left, font=\footnotesize, text=cdGray] at (1.00,\gy) {\lbl};
+        }
+
+        % Rotulos dos eixos (Axis labels)
+        \node[font=\footnotesize, text=cdText] at (3.45,0.34) {\texttt{XAxis} (\texttt{ax.set\_xlabel})};
+        \node[font=\footnotesize, text=cdText, rotate=90] at (1.05,2.60) {\texttt{YAxis} (\texttt{ax.set\_ylabel})};
+
+        % Dados (Artists: Line2D e marcadores)
+        \draw[cdTeal, line width=1.4pt, smooth]
+          plot coordinates {(1.48,1.55) (2.22,2.20) (2.96,2.55) (3.70,3.15) (4.44,3.35) (5.25,3.80)};
+        \foreach \px/\py in {1.48/1.55, 2.22/2.20, 2.96/2.55, 3.70/3.15, 4.44/3.35, 5.25/3.80} {
+          \filldraw[fill=cdAccent, draw=white, line width=0.4pt] (\px,\py) circle (2.2pt);
+        }
+
+        % Legenda interna
+        \filldraw[fill=cdBgLight, draw=cdGray!60, rounded corners=2pt, line width=0.4pt]
+          (1.42,3.45) rectangle (2.96,3.96);
+        \draw[cdTeal, line width=1.2pt] (1.54,3.70) -- (1.92,3.70);
+        \fill[cdAccent] (1.73,3.70) circle (1.6pt);
+        \node[right, font=\footnotesize, text=cdText] at (1.94,3.70) {\texttt{Legend}};
+
+        % Callouts didaticos (dentro da Figure, na faixa livre a direita do Axes)
+        \node[font=\footnotesize\bfseries, text=cdMedBlue, fill=cdBgLight, inner sep=2pt]
+          (lbl_ax) at (3.45,1.30) {\texttt{Axes} (\texttt{ax})};
+
+        \node[anchor=west, font=\footnotesize\bfseries, text=cdAccent, align=left, inner sep=1pt]
+          (lbl_art) at (7.30,5.25) {\texttt{Artist}\\(linha/pontos)};
+        \draw[->, cdAccent, line width=0.65pt] (lbl_art.west) -- (5.36,3.92);
+
+        \node[anchor=west, font=\footnotesize\bfseries, text=cdDarkBlue, align=left, inner sep=1pt]
+          (lbl_sp) at (7.30,4.55) {\texttt{Spines}\\(bordas)};
+        \draw[->, cdDarkBlue, line width=0.65pt] (lbl_sp.west) -- (5.72,2.60);
+
+        \node[anchor=west, font=\footnotesize\bfseries, text=cdGray, align=left, inner sep=1pt]
+          (lbl_tk) at (7.30,3.85) {\texttt{Ticks}\\(marcas)};
+        \draw[->, cdGray, line width=0.65pt] (lbl_tk.west) -- (5.72,1.05);
+      \end{tikzpicture}
+    \end{column}
+    \begin{column}{0.43\textwidth}
+      \begin{block}{Hierarquia de Componentes}
+        \footnotesize
+        \begin{itemize}
+          \item \textbf{\texttt{Figure} (\texttt{fig})}: janela/página completa; controla \texttt{figsize}, \texttt{dpi} e abriga 1 ou mais \texttt{Axes}.
+          \item \textbf{\texttt{Axes} (\texttt{ax})}: área individual do gráfico (sistema de coordenadas) com \texttt{ax.plot()}, \texttt{ax.hist()}, \texttt{ax.legend()}.
+          \item \textbf{\texttt{Axis}}: cada reta graduada (\texttt{XAxis}, \texttt{YAxis}); gerencia limites, escala, \textit{ticks} e rótulos.
+          \item \textbf{\texttt{Artist}}: todo elemento visível (linhas, pontos, barras, textos, \textit{spines}).
+        \end{itemize}
+      \end{block}
+      \vspace{0.1em}
+      \begin{alertblock}{Atenção: \texttt{Axes} $\neq$ \texttt{Axis}!}
+        \footnotesize
+        \texttt{Axes} é o \textbf{painel completo do gráfico}; \texttt{Axis} é \textbf{um único eixo numérico} ($x$ ou $y$) dentro dele.
+      \end{alertblock}
+    \end{column}
+  \end{columns}
 \end{frame}
 
 \begin{frame}[fragile]{Nível 1: Uma Variável Numérica (Histograma)}
@@ -167,7 +285,58 @@ ax.set_title('Preco Medio por Tracao (barras = +/- 1 desvio-padrao)')
       \begin{alertblock}{Visualização Científica vs. Dashboards}
         \begin{itemize}
           \item \textbf{Científica}: Rigor experimental, propagação de incerteza, escalas físicas calibradas, integridade matemática.
-          \item \textbf{Comercial}: KPIs instantâneos, agregação executiva, foco estrito em tomada de decisão rápida.
+          \item \textbf{Organizacional}: KPIs instantâneos, agregação executiva, foco estrito em tomada de decisão rápida.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}{O Quarteto de Anscombe (1973)}
+  \begin{columns}[T]
+    \begin{column}{0.56\textwidth}
+      \centering
+      \begin{tikzpicture}[
+        panel/.style={draw=cdGray!60, fill=cdBgLight!60, line width=0.5pt},
+        gridline/.style={draw=cdGray!25, line width=0.3pt},
+        regline/.style={draw=cdAccent, line width=1.1pt},
+        pt/.style={fill=cdMedBlue, draw=white, line width=0.35pt}
+      ]
+        \anscombepanel{0}{2.95}{I: Linear + ruído}{%
+          10/8.04, 8/6.95, 13/7.58, 9/8.81, 11/8.33, 14/9.96, 6/7.24, 4/4.26, 12/10.84, 7/4.82, 5/5.68%
+        }
+        \anscombepanel{3.95}{2.95}{II: Relação não linear}{%
+          10/9.14, 8/8.14, 13/8.74, 9/8.77, 11/9.26, 14/8.10, 6/6.13, 4/3.10, 12/9.13, 7/7.26, 5/4.74%
+        }
+        \anscombepanel{0}{0}{III: Outlier em $y$}{%
+          10/7.46, 8/6.77, 13/12.74, 9/7.11, 11/7.81, 14/8.84, 6/6.08, 4/5.39, 12/8.15, 7/6.42, 5/5.73%
+        }
+        \anscombepanel{3.95}{0}{IV: Ponto de alavancagem}{%
+          8/6.58, 8/5.76, 8/7.71, 8/8.84, 8/8.47, 8/7.04, 8/5.25, 19/12.50, 8/5.56, 8/7.91, 8/6.89%
+        }
+      \end{tikzpicture}
+      \par\vspace{-0.2em}
+      {\scriptsize\color{cdGray}\textit{Fonte: F. J. Anscombe (1973), ``Graphs in Statistical Analysis'', The American Statistician.}}
+    \end{column}
+    \begin{column}{0.42\textwidth}
+      \begin{block}{Estatísticas Idênticas ($n = 11$)}
+        \footnotesize
+        \renewcommand{\arraystretch}{1.15}
+        \begin{tabular}{@{}ll@{}}
+          Média / Var. ($x$) & $\bar{x} = 9{,}00;\; s_x^2 = 11{,}00$ \\
+          Média / Var. ($y$) & $\bar{y} = 7{,}50;\; s_y^2 \approx 4{,}13$ \\
+          Correlação & $r \approx 0{,}816$ \\
+          Regressão & $\hat{y} = 3{,}00 + 0{,}50\,x$ \\
+          Determinação & $R^2 = 0{,}67$
+        \end{tabular}
+      \end{block}
+      \vspace{0.15em}
+      \begin{alertblock}{Por que visualizar sempre?}
+        \footnotesize
+        \begin{itemize}
+          \item Resumos numéricos idênticos escondem \textbf{não-linearidades}, \textbf{outliers} e \textbf{alavancagem}.
+          \item Visualize os dados \textbf{antes} de ajustar modelos ou tirar conclusões.
+          \item Python: \texttt{sns.load\_dataset('anscombe')}.
         \end{itemize}
       \end{alertblock}
     \end{column}
@@ -246,6 +415,49 @@ ax.set_title('Preco Medio por Tracao (barras = +/- 1 desvio-padrao)')
 % SEÇÃO 3: MATPLOTLIB
 % ----------------------------------------------------
 \section{Matplotlib: Controle Preciso e Publicação}
+
+\begin{frame}{Interfaces do Matplotlib: \texttt{pyplot} vs. Orientada a Objetos}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \begin{alertblock}{Interface Implícita (\texttt{pyplot})}
+        \footnotesize
+        \begin{itemize}
+          \item Mantém estado interno global (\textit{figura} e \textit{eixo atuais}).
+          \item Comandos como \texttt{plt.plot()}, \texttt{plt.title()} atuam no último painel criado.
+          \item Útil apenas para rascunhos rápidos de 2--3 linhas.
+          \item Fica confusa com múltiplos painéis e eixos acoplados.
+        \end{itemize}
+      \end{alertblock}
+    \end{column}
+    \begin{column}{0.50\textwidth}
+      \begin{block}{Interface Orientada a Objetos (OO)}
+        \footnotesize
+        \begin{itemize}
+          \item Cria referências explícitas: \texttt{fig, ax = plt.subplots(...)}.
+          \item Cada chamada indica \textbf{qual} objeto alterar (\texttt{ax.plot}, \texttt{ax.spines}, \texttt{fig.savefig}).
+          \item Permite compor grades complexas (\texttt{GridSpec}), barras de cor e eixos compartilhados.
+          \item Padrão recomendado para ciência e publicação.
+        \end{itemize}
+      \end{block}
+    \end{column}
+  \end{columns}
+  \vspace{0.25em}
+  \begin{table}
+    \footnotesize
+    \setlength{\tabcolsep}{5pt}
+    \renewcommand{\arraystretch}{1.15}
+    \begin{tabular}{llll}
+      \toprule
+      \textbf{Ação} & \textbf{\texttt{pyplot} (implícito)} & \textbf{Orientada a Objetos (explícito)} & \textbf{Componente} \\
+      \midrule
+      Rótulo de eixo & \texttt{plt.xlabel()} & \texttt{ax.set\_xlabel()} & \texttt{XAxis} / \texttt{YAxis} \\
+      Título e limites & \texttt{plt.title()} / \texttt{plt.xlim()} & \texttt{ax.set\_title()} / \texttt{ax.set\_xlim()} & \texttt{Axes} / \texttt{Axis} \\
+      Bordas e legenda & \texttt{plt.gca().spines[...]} & \texttt{ax.spines[...]} / \texttt{ax.legend()} & \texttt{Spines} / \texttt{Legend} \\
+      Exportar figura & \texttt{plt.savefig('fig.pdf')} & \texttt{fig.savefig('fig.pdf')} & \texttt{Figure} \\
+      \bottomrule
+    \end{tabular}
+  \end{table}
+\end{frame}
 
 \begin{frame}[fragile]{Anatomia da Interface Orientada a Objetos (OO)}
   Sempre utilize a separação explícita entre o canvas (\texttt{Figure}) e o sistema de coordenadas (\texttt{Axes}):
@@ -435,39 +647,6 @@ fig.update_layout(
       \end{block}
     \end{column}
   \end{columns}
-\end{frame}
-
-% ----------------------------------------------------
-% SEÇÃO 7: EXERCÍCIOS E CLASSROOM
-% ----------------------------------------------------
-\section{Lista de Exercícios e Google Classroom}
-
-\begin{frame}{Atividade Prática Avaliativa (Lista de Exercícios)}
-  Cada estudante deverá clonar o caderno oficial no Google Colab, resolver as questões e submeter o arquivo final no Google Classroom:
-  \begin{enumerate}
-    \item \textbf{Exercício 1 (Princípios de Tufte \& Refatoração)}: Diagnosticar defeitos graves de integridade gráfica e redesenhar o gráfico aplicando razão data-ink e mapas perceptualmente uniformes.
-    \item \textbf{Exercício 2 (Publicação Científica)}: Gerar uma figura multipainel com GridSpec: curva de calibração instrumental com barras de erro + painel inferior de resíduos do ajuste.
-    \item \textbf{Exercício 3 (Mapeamento de Campo Escalar 2D)}: Simulação de gradiente de temperatura ou dose de radiação com \texttt{contourf}, curvas de nível rotuladas e colorbar calibrada.
-    \item \textbf{Exercício 4 (Exploração Estatística com Seaborn)}: Análise multivariada com boxplot/violinplot e matriz de correlação anotada.
-    \item \textbf{Exercício 5 (Visualização 3D Interativa)}: Superfície de potencial interativa em Plotly com rotação livre.
-  \end{enumerate}
-\end{frame}
-
-\begin{frame}{Critérios de Avaliação (Rubrica de 0 a 10)}
-  \begin{table}
-    \footnotesize
-    \begin{tabular}{lp{8.5cm}c}
-      \toprule
-      \textbf{Critério} & \textbf{Descrição do Desempenho Esperado} & \textbf{Pontos} \\
-      \midrule
-      \textbf{Rigor Científico} & Eixos com grandezas, unidades e símbolos LaTeX apropriados; barras de erro corretas. & 2.5 \\
-      \textbf{Integridade Visual} & Uso estrito de colormaps uniformes (Viridis/Plasma); eliminação de chartjunk. & 2.0 \\
-      \textbf{Qualidade de Código} & Abordagem OO (\texttt{fig, ax}), código legível, modular e executável de ponta a ponta. & 2.5 \\
-      \textbf{Compreensão Multivariada} & Interpretação correta das distribuições e correlações estatísticas. & 1.5 \\
-      \textbf{Interatividade 3D} & Configuração fluida de superfícies interativas em Plotly. & 1.5 \\
-      \bottomrule
-    \end{tabular}
-  \end{table}
 \end{frame}
 
 \begin{frame}{Resumo e Próximos Passos}

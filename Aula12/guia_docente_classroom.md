@@ -72,10 +72,10 @@ Siga os passos abaixo para disponibilizar o material na turma do Google Classroo
 6. **Configuração da Rubrica de Avaliação:**
    - Clique no botão **"+ Rubrica"** (ou *Critérios de avaliação*) -> **"Criar critérios de avaliação"**;
    - Adicione os 5 critérios detalhados no arquivo [`classroom_tarefa.md`](classroom_tarefa.md#rubrica-de-avaliação-detalhada-para-o-google-classroom):
-     1. *Diagnóstico e Refatoração Tufte (Ex. 1)*: 2,0 pts
-     2. *Padrão de Publicação e Resíduos (Ex. 2)*: 2,5 pts
-     3. *Mapeamento de Campo Físico 2D (Ex. 3)*: 2,0 pts
-     4. *Exploração Estatística Multivariada (Ex. 4)*: 2,0 pts
+     1. *Exploração Estatística Multivariada (Ex. 1)*: 2,0 pts
+     2. *Diagnóstico e Refatoração Tufte (Ex. 2)*: 2,0 pts
+     3. *Padrão de Publicação e Resíduos (Ex. 3)*: 2,5 pts
+     4. *Mapeamento de Campo Físico 2D (Ex. 4)*: 2,0 pts
      5. *Visualização Interativa 3D (Ex. 5)*: 1,5 pts
    - Salve a rubrica.
 7. Clique em **"Criar atividade"** (ou agende para o horário desejado).
@@ -141,6 +141,6 @@ if __name__ == '__main__':
 Ao corrigir as submissões no Google Classroom, utilize o caderno [`Gabarito_Visualizacao_Cientifica.ipynb`](Gabarito_Visualizacao_Cientifica.ipynb). As principais diretrizes pedagógicas a observar são:
 
 1. **Rigor nos Eixos:** Nunca aceite gráficos com rótulos genéricos (`x`, `y`, `dados`). Exija grandeza e unidade no Sistema Internacional;
-2. **Incerteza:** Verifique se as barras de erro foram plotadas no Exercício 2 e se o aluno calculou os resíduos corretamente em relação à curva teórica, e não em relação à média dos dados;
-3. **Colormaps:** Penalize o uso de `jet` ou `rainbow` no Exercício 3; parabenize o uso de `inferno`, `magma` ou `viridis`;
+2. **Incerteza:** Verifique se as barras de erro foram plotadas no Exercício 3 e se o aluno calculou os resíduos corretamente em relação à curva teórica, e não em relação à média dos dados;
+3. **Colormaps:** Penalize o uso de `jet` ou `rainbow` no Exercício 4; parabenize o uso de `inferno`, `magma` ou `viridis`;
 4. **Feedback Qualitativo:** Aponte se o código utilizou a interface OO (`fig, ax`) ou o estilo procedural legado (`plt.plot`), incentivando as boas práticas da engenharia de software científico.

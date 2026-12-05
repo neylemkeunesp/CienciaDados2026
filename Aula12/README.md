@@ -37,7 +37,7 @@ A **Aula 12** capacita os estudantes de graduação a construir visualizações 
 
 Ao concluir a Aula 12 e a lista avaliativa, o estudante será capaz de:
 1. **Construir Visualizações Progressivas com Dados Reais (`Automobile price data.csv`)**: limpar dados ausentes e criar histogramas, gráficos de barras ordenados, dispersões 2D/3D (por cor), boxplots, painéis múltiplos, linhas de tendência e barras de erro;
-2. **Diferenciar Visualização Científica de Visualização Comercial**: aplicar a razão de tinta de dados (*Data-Ink Ratio*) e o fator de distorção (*Lie Factor*);
+2. **Diferenciar Visualização Científica de Visualização Organizacional**: aplicar a razão de tinta de dados (*Data-Ink Ratio*) e o fator de distorção (*Lie Factor*);
 3. **Eliminar Vícios Cromáticos**: justificar matematicamente e neurocientificamente por que mapas de cores como *Jet* ou *Rainbow* distorcem gradientes físicos e selecionar mapas perceptualmente uniformes (*Viridis, Plasma, Cividis*);
 4. **Construir Figuras Prontas para Publicação**: dominar a interface Orientada a Objetos do Matplotlib (`fig, ax`), expressar equações matemáticas com renderizador LaTeX e exportar figuras em formato vetorial PDF (300+ DPI);
 5. **Acoplar Modelos Teóricos e Resíduos Experimentais**: organizar figuras multipainel com `GridSpec`, sincronizando eixos e apresentando limites de tolerância $\pm 2\sigma$;
