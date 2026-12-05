@@ -75,10 +75,15 @@ jupyter lab
 Todas as lâminas utilizam o tema institucional moderno definido em `slides/style/beamer_theme_cienciadados2026.sty`. Para compilar todas as apresentações de uma vez:
 
 ```bash
-bash scripts/compile_all_slides.sh
+bash scripts/compile_all_slides.sh            # todas as aulas
+bash scripts/compile_all_slides.sh Aula12     # apenas a Aula 12
 ```
 
-Os PDFs gerados são automaticamente sincronizados na pasta `pdf_slides/`.
+**Motor: `xelatex` (2 passes).** O `pdflatex` falha com *"Invalid UTF-8 byte sequence"* nos trechos acentuados dentro de blocos `lstlisting` (ex.: rótulo `Modelo Teórico` na Aula 12). O script define `TEXINPUTS` para `slides/style/`, sem o qual o build aborta com *"File `beamer_theme_cienciadados2026.sty' not found"*.
+
+Os PDFs gerados são automaticamente sincronizados na pasta `pdf_slides/` com o nome canônico `<Aula>_Slides.pdf`. Os decks alternativos mantêm seu próprio nome (ex.: `Aula12_slides_aula12_visualizacao_cientifica.pdf`).
+
+Variáveis de ambiente: `LATEX_ENGINE` (padrão `xelatex`) e `LATEX_PASSES` (padrão `2`).
 
 ---
 
