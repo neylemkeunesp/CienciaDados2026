@@ -1,74 +1,242 @@
 \documentclass[aspectratio=169, 10pt]{beamer}
 \usepackage{beamer_theme_cienciadados2026}
 
-\title[Aula 13 - Seaborn Estatístico]{Ciência dos Dados I: Análise Exploratória}
-\subtitle{Aula 13: Visualização de Dados II: Análise Estatística com Seaborn}
+\title[Aula 13 - Estatistica Inferencial]{Ciencia dos Dados I: Analise Exploratoria}
+\subtitle{Aula 13: Estatistica Inferencial e Modelo Preditivo}
 \author{Prof. Dr. Ney Lemke}
-\institute{UNESP -- Instituto de Biociências de Botucatu}
-\date{Versão 2026}
+\institute{UNESP -- Instituto de Biociencias de Botucatu}
+\date{Versao 2026}
 
 \begin{document}
 
 \frame{\titlepage}
 
-\begin{frame}{Sumário da Aula}
+\begin{frame}{Sumario da Aula}
   \tableofcontents
 \end{frame}
 
-\section{Filosofia do Seaborn}
+%==============================================================================
+\section{Filosofia: do pixel ao modelo}
 
-\begin{frame}{Visualização Estatística de Alto Nível}
-  Construído sobre o Matplotlib com integração nativa às estruturas do Pandas:
+\begin{frame}{Por que testar?}
+  Na Aula 12 visualizamos padroes. Mas \textbf{ver} nao e' \textbf{provar}.
+
   \begin{itemize}
-    \item \textbf{Mapeamento Semântico}: Mapeia colunas do DataFrame diretamente para atributos visuais (cor com \texttt{hue}, tamanho com \texttt{size}, formato com \texttt{style}).
-    \item \textbf{Estatística Embutida}: Estima automaticamente intervalos de confiança, ajusta distribuições e calcula agregações.
-    \item \textbf{Temas Elegantes}: Paletas cromáticas perceptualmente uniformes e legíveis.
+    \item Uma diferenca visual pode ser \textbf{acaso} (com $n$ pequeno).
+    \item Um \textbf{p-valor} diz: ``se a hipotese nula (H0) fosse verdade,
+          qual a chance de eu ver uma diferenca pelo menos essa?''
+    \item Um \textbf{tamanho de efeito} (Cohen's d, $\eta^2$, $r$) diz:
+          ``a diferenca e' \textbf{grande} na pratica?''
   \end{itemize}
+
+  \begin{block}{Principio}
+    \textbf{Todo padrao visual precisa de confirmacao estatistica:}
+    teste apropriado + tamanho de efeito + diagnostico de premissas.
+  \end{block}
 \end{frame}
 
-\section{Distribuições: Histogramas, KDE e Boxplots}
+%==============================================================================
+\section{\S1-2: Setup e Estatistica Descritiva}
 
-\begin{frame}[fragile]{Análise Univariada e Detecção de Outliers}
+\begin{frame}[fragile]{Limpeza e Descritiva por Grupo}
   \begin{columns}
     \begin{column}{0.5\textwidth}
-      \begin{block}{Histograma e KDE}
-        Permite enxergar bimodalidades, assimetrias (skewness) e caudas pesadas:
+      \begin{block}{Limpeza}
+        Valores ausentes chegam como \texttt{'?'}; converter para NaN:
       \end{block}
       \begin{lstlisting}
-sns.histplot(df['price'], kde=True)
+df[col] = pd.to_numeric(df[col], errors='coerce')
       \end{lstlisting}
     \end{column}
     \begin{column}{0.48\textwidth}
-      \begin{block}{Boxplot / Violin Plot}
-        Exibe a mediana, intervalo interquartil (IQR) e identifica outliers:
+      \begin{block}{Descritiva por grupo}
+        Tabela cruzada de media, desvio, contagem:
       \end{block}
       \begin{lstlisting}
-sns.boxplot(x='body-style', y='price', data=df)
+df.groupby('fuel-type')['price'].agg(
+    ['count','mean','std','median'])
       \end{lstlisting}
     \end{column}
   \end{columns}
 \end{frame}
 
-\section{Relações Multivariadas e Mapas de Calor}
+%==============================================================================
+\section{\S3-4: Testes Comparativos}
 
-\begin{frame}[fragile]{Matrizes de Correlação e Heatmaps}
-  Visualizando o grau de associação linear entre múltiplos atributos quantitativos simultaneamente:
+\begin{frame}[fragile]{Parametricos (\S3) vs Nao-Parametricos (\S4)}
+  \begin{center}
+  \begin{tabular}{lcc}
+    \hline
+    \textbf{Cenario} & \textbf{Parametrico} & \textbf{Nao-parametrico} \\
+    \hline
+    2 grupos, gaussianos & Welch $t$-test & Mann-Whitney $U$ \\
+    $k$ grupos, gaussianos & One-way ANOVA & Kruskal-Wallis $H$ \\
+    Post-hoc (param.) & Tukey HSD & -- \\
+    Post-hoc (nao-param.) & -- & Dunn (scikit-posthocs) \\
+    \hline
+  \end{tabular}
+  \end{center}
+
+  \begin{block}{Exemplo}
+    Preco medio de carros a diesel e' maior que a gasolina? \\
+    Welch $t$ = ?, Cohen's $d$ = ? (Cohen's $d$ = 0.2 pequeno, 0.5 medio, 0.8 grande).
+  \end{block}
+\end{frame}
+
+\begin{frame}[fragile]{Tukey HSD: matriz de p-valores}
+  Heatmap triangular com asterisco marcando $p < 0{,}05$:
   \begin{lstlisting}
-corr = df[['price', 'horsepower', 'city-mpg', 'engine-size']].corr()
-
-sns.heatmap(corr, annot=True, cmap='coolwarm', fmt='.2f', vmin=-1, vmax=1)
+from statsmodels.stats.multicomp import pairwise_tukeyhsd
+tukey = pairwise_tukeyhsd(endog=df['price'],
+                          groups=df['body-style'], alpha=0.05)
   \end{lstlisting}
-  \begin{block}{Interpretação Exploratória}
-    - Correlação positiva forte ($\approx +0.8$): à medida que a potência cresce, o preço também sobe. \\
-    - Correlação negativa forte ($\approx -0.7$): veículos mais pesados e potentes consomem mais combustível (menor MPG).
+  \begin{itemize}
+    \item \textbf{6 celulas com asterisco} = pares que diferem significativamente.
+    \item \textbf{Cuidado:} Tukey \textbf{so'} lista pares unicos --- montar matriz simetrica manualmente.
+  \end{itemize}
+\end{frame}
+
+%==============================================================================
+\section{\S5: Premissas + Qui-quadrado}
+
+\begin{frame}[fragile]{QQ-plot e Qui-quadrado de Independencia}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \begin{block}{QQ-plot}
+        Compara quantis observados vs teoricos (Normal). Pontos \textbf{sobre a reta} $\Rightarrow$ dados aproximadamente normais:
+      \end{block}
+      \begin{lstlisting}
+stats.probplot(df['price'], dist='norm', plot=ax)
+      \end{lstlisting}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{$\chi^2$ de independencia}
+        Para duas variaveis \textbf{categoricas}:
+      \end{block}
+      \begin{lstlisting}
+tab = pd.crosstab(df['fuel-type'],
+                  df['aspiration'])
+chi2, p, dof, esp = chi2_contingency(tab)
+      \end{lstlisting}
+    \end{column}
+  \end{columns}
+
+  \begin{block}{Log-transform}
+    Se preco bruto tem caudas pesadas, $\log(\text{price})$ frequentemente normaliza (price segue log-normal).
+  \end{block}
+\end{frame}
+
+%==============================================================================
+\section{\S6: Correlacao com Significancia}
+
+\begin{frame}[fragile]{Pearson vs Spearman}
+  \begin{itemize}
+    \item \textbf{Pearson ($r$)}: associacao \textbf{linear}; assume normalidade, sensivel a outliers.
+    \item \textbf{Spearman ($\rho$)}: associacao \textbf{monotonica}; robusta a outliers, sem premissa.
+  \end{itemize}
+
+  \begin{lstlisting}
+import pingouin as pg
+pearson  = pg.pairwise_corr(corr_df, method='pearson')
+spearman = pg.pairwise_corr(corr_df, method='spearman')
+  \end{lstlisting}
+
+  \begin{block}{Diagnostico de outliers}
+    Se $|r| \ll |\rho|$ em magnitude: outliers estao ``puxando'' a reta --- Spearman e' mais confiavel.
+  \end{block}
+\end{frame}
+
+%==============================================================================
+\section{\S7: Modelo Preditivo (OLS)}
+
+\begin{frame}[fragile]{Regressao Linear: do Scatter a Funcao}
+  \begin{lstlisting}
+import statsmodels.formula.api as smf
+model = smf.ols('price ~ Q("engine-size")', data=df).fit()
+print(model.summary())   # tabela completa: coef, R^2, p-valor
+  \end{lstlisting}
+
+  \begin{block}{O que diz?}
+    Para o dataset \texttt{Automobile price data}:
+    \begin{itemize}
+      \item \textbf{R^2 = 0.76} (simples) e \textbf{R^2 aj = 0.85} (multipla).
+      \item Cada 1 unidade extra de \texttt{engine-size} $\Rightarrow$ +US\$? no preco.
+    \end{itemize}
+  \end{block}
+\end{frame}
+
+\begin{frame}{Diagnostico de Residuos (4 paineis)}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \textbf{Painel obrigatorio} apos todo ajuste:
+      \begin{enumerate}
+        \item \textbf{Residuos vs Predito} (homocedasticidade)
+        \item \textbf{QQ-plot dos residuos} (normalidade)
+        \item \textbf{Histograma} (forma da distribuicao)
+        \item \textbf{Leverage vs studentizados} (pontos influentes)
+      \end{enumerate}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Sintomas tipicos}
+        \begin{itemize}
+          \item Padrao de \textbf{funil} $\Rightarrow$ heterocedasticidade.
+          \item Caudas desviadas $\Rightarrow$ nao-normalidade.
+          \item Pontos longe do cluster $\Rightarrow$ alta leverage.
+        \end{itemize}
+        \textbf{Solucao:} $\log(\text{price})$ estabiliza variancia.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+%==============================================================================
+\section{\S8: Exercicios Avaliativos}
+
+\begin{frame}{Tres Exercicios com Rubrica}
+  \begin{enumerate}
+    \item \textbf{Welch t-test} (gas vs diesel) + Cohen's $d$ \\
+          $\Rightarrow$ \textit{``diesel e' mais caro?''}
+    \item \textbf{ANOVA + Tukey HSD} (drive-wheels) \\
+          $\Rightarrow$ \textit{``preco varia entre tracoes?''} + pointplot IC 95\%.
+    \item \textbf{Regressao log-linear} ($\log(\text{price})$) \\
+          $\Rightarrow$ \textit{``log-transform corrige heterocedasticidade?''}
+  \end{enumerate}
+
+  \begin{block}{Rubrica (0-3)}
+    \textbf{0} nao rodou --- \textbf{1} rodou sem conclusao ---
+    \textbf{2} conclusao correta --- \textbf{3} + tamanho de efeito + discussao.
+  \end{block}
+\end{frame}
+
+%==============================================================================
+\section{\S9-10: Sintese e Proxima Aula}
+
+\begin{frame}{Mapa Logico do Notebook}
+  \begin{center}
+    \begin{tabular}{c}
+      \fbox{Dados brutos} $\to$ \fbox{\S1-2 descritiva} \\
+      $\downarrow$ \\
+      \fbox{\S3-4 testes comparativos} $\to$ \fbox{\S5 premissas} \\
+      $\downarrow$ \\
+      \fbox{\S6 correlacao} $\to$ \fbox{\S7 modelo OLS} \\
+      $\downarrow$ \\
+      \fbox{\S8 refinamento (log)} $\to$ \fbox{\textbf{Relatorio}}
+    \end{tabular}
+  \end{center}
+
+  \begin{block}{Principio}
+    Visualizar \textit{e' necessario, mas nao suficiente}.
+    Toda inferencia precisa de \textbf{teste + tamanho de efeito + diagnostico}.
   \end{block}
 \end{frame}
 
 \begin{frame}{Resumo da Aula}
   \begin{itemize}
-    \item Seaborn reduz dezenas de linhas de código Matplotlib a chamadas semânticas expressivas.
-    \item Boxplots e heatmaps são ferramentas indispensáveis de triagem exploratória.
-    \item \textbf{Prática}: Distribuições estatísticas, cruzamentos multivariados e matrizes de correlação.
+    \item \textbf{Sete familias de testes} (t, F, U, H, $\chi^2$, r, $\rho$) cobrindo os cenarios mais comuns.
+    \item \textbf{Post-hoc} (Tukey + Dunn) para identificar quais pares diferem.
+    \item \textbf{Correlacao com p-valor} evita conclusoes precipitadas em $n$ grandes.
+    \item \textbf{Regressao OLS} responde ``quanto?''; \textbf{diagnostico} revela quando o modelo falha.
+    \item \textbf{Proxima aula (14/15):} Scikit-Learn --- regressao regularizada e validacao cruzada.
   \end{itemize}
 \end{frame}
 
