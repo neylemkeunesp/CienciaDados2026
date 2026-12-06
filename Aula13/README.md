@@ -24,7 +24,7 @@ A aula percorre um caminho completo de análise de dados em **9 seções**, com 
 4. **§5 Premissas + Qui-Quadrado**: **QQ-plot** (diagnóstico visual de normalidade), log-transformação, **χ²** de independência (fuel-type × aspiration) + V de Cramer.
 5. **§6 Correlação com Significância**: **Pearson** vs **Spearman** com p-valores (pingouin); heatmaps divergentes lado a lado; divergência |r−ρ| como diagnóstico de outliers.
 6. **§7 Modelo Preditivo**: regressão linear simples `price ~ engine-size` (R² = 0.76) + múltipla (R² aj = 0.85) + **painel 2×2 de diagnóstico de resíduos**.
-7. **§8 Exercícios Avaliativos**: 3 problemas estruturados com **rubrica em 4 níveis** (0-3 pontos).
+7. **§8 Exercícios Avaliativos**: 3 problemas estruturados com **rubrica em 4 níveis** (0-3 pontos), disponibilizados no caderno dedicado **[`Lista_Exercicios_Estatistica_Inferencial.ipynb`](Lista_Exercicios_Estatistica_Inferencial.ipynb)**.
 8. **§9 Síntese**: mapa lógico do notebook + checklist de 9 passos + ferramentas Python utilizadas.
 9. **§10 Para Saber Mais**: referências bibliográficas (Field, Kutner, Montgomery) + comando de instalação dos pacotes.
 
@@ -43,8 +43,15 @@ A aula percorre um caminho completo de análise de dados em **9 seções**, com 
 
 | Arquivo | Tipo / Formato | Descrição e Finalidade |
 | :--- | :---: | :--- |
-| **[`Aula13_Pratica.ipynb`](Aula13_Pratica.ipynb)** | Caderno Jupyter | **Caderno Prático Mestre (Hands-on)**: 37 células em 10 seções, com 7 figuras embutidas (QQ-plot, heatmaps divergentes, scatter com reta OLS, painel de diagnóstico, log-transform). Executado em ambiente reprodutível (venv com versões fixadas em §10). |
+| **[`Aula13_Pratica.ipynb`](Aula13_Pratica.ipynb)** | Caderno Jupyter | **Caderno Prático Mestre (Hands-on)**: 34 células em 10 seções, com figuras embutidas (QQ-plot, heatmaps divergentes, scatter com reta OLS, painel de diagnóstico). Executado em ambiente reprodutível (venv com versões fixadas em §10). |
+| **[`Lista_Exercicios_Estatistica_Inferencial.ipynb`](Lista_Exercicios_Estatistica_Inferencial.ipynb)** | Caderno Jupyter | **Caderno Avaliativo do Estudante**: 3 exercícios estruturados (Welch t-test + Cohen's d, ANOVA + Tukey HSD + η², regressão log-linear + diagnóstico de resíduos) sem gabarito, com identificação do aluno, rubrica (0–3 pts) e checklist para submissão no Google Classroom. |
+| **[`Gabarito_Estatistica_Inferencial.ipynb`](Gabarito_Estatistica_Inferencial.ipynb)** | Caderno Jupyter | **Gabarito Oficial do Docente** *(uso restrito)*: Resoluções completas com código executável, figuras de referência e critérios de pontuação. |
 | **[`slides_aula13.tex`](slides_aula13.tex)** | LaTeX Beamer | Código-fonte das lâminas da aula no tema institucional UNESP (widescreen 16:9). Compilar com **`xelatex`** (2 passes). Estrutura em 8 seções alinhadas com o caderno. |
+
+### Acesso Rápido via Google Colab
+
+- **Caderno Prático (Aula 13):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/neylemkeunesp/CienciaDados2026/blob/main/Aula13/Aula13_Pratica.ipynb)
+- **Lista de Exercícios Avaliativos (Entrega no Classroom):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/neylemkeunesp/CienciaDados2026/blob/main/Aula13/Lista_Exercicios_Estatistica_Inferencial.ipynb)
 
 ---
 

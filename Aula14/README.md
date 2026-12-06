@@ -18,7 +18,7 @@ A **Aula 14** é a aula de **fechamento do curso** e **introdução ao próximo 
 3. **§3 Estrutura do Scikit-Learn** — Estimator API (`fit` / `predict` / `transform`) + tabela dos 6 módulos principais.
 4. **§4 Exemplo K-Means (não-supervisionado)** — `KMeans(k=3)` agrupa carros em 3 perfis (eco/médio/potente).
 5. **§5 Exemplo Regressão Logística (supervisionado)** — classifica caro/barato com 89% de acurácia, matriz de confusão.
-6. **§6 Exercício integrado** — prever 3 carros novos (econômico/médio/premium) com `clf.predict_proba`.
+6. **§6 Exercícios Avaliativos** — disponibilizados no caderno dedicado **[`Lista_Exercicios_Aprendizado_Maquina.ipynb`](Lista_Exercicios_Aprendizado_Maquina.ipynb)** (previsão para 3 carros novos com `clf.predict_proba`, comparação de `k = 2, 3, 4` no K-Means e avaliação treino vs. teste com `train_test_split`).
 7. **§7 Fechamento** — resumo do que vimos + lista do que **não** vimos (cross-val, regularização, pipelines, RF, redes neurais) + refs para o próximo curso.
 
 ### Ferramentas Python Utilizadas
@@ -35,8 +35,15 @@ A **Aula 14** é a aula de **fechamento do curso** e **introdução ao próximo 
 
 | Arquivo | Tipo / Formato | Descrição e Finalidade |
 | :--- | :---: | :--- |
-| **[`Aula14_Pratica.ipynb`](Aula14_Pratica.ipynb)** | Caderno Jupyter | **Caderno Prático Mestre (Hands-on)**: 12 células em 7 seções. Demo toy (6 pontos) + K-Means nos carros + classificação alto/baixo + exercício integrado. |
-| **[`slides_aula14.tex`](slides_aula14.tex)** | LaTeX Beamer | Código-fonte das lâminas no tema institucional UNESP (widescreen 16:9). Compilar com **`xelatex`** (2 passes). 11 páginas em 7 seções alinhadas com o caderno. |
+| **[`Aula14_Pratica.ipynb`](Aula14_Pratica.ipynb)** | Caderno Jupyter | **Caderno Prático Mestre (Hands-on)**: 11 células em 7 seções. Demo toy (6 pontos) + K-Means nos carros + classificação alto/baixo + direcionamento para a lista avaliativa. |
+| **[`Lista_Exercicios_Aprendizado_Maquina.ipynb`](Lista_Exercicios_Aprendizado_Maquina.ipynb)** | Caderno Jupyter | **Caderno Avaliativo do Estudante**: 3 exercícios práticos (10,0 pts) sem gabarito — previsão para 3 carros novos (Regressão Logística), comparação `k = 2, 3, 4` (K-Means) e avaliação treino vs. teste (`train_test_split`), com identificação e checklist para entrega no Google Classroom. |
+| **[`Gabarito_Aprendizado_Maquina.ipynb`](Gabarito_Aprendizado_Maquina.ipynb)** | Caderno Jupyter | **Gabarito Oficial do Docente** *(uso restrito)*: Resoluções completas e notas de correção dos 3 exercícios. |
+| **[`slides_aula14.tex`](slides_aula14.tex)** | LaTeX Beamer | Código-fonte das lâminas no tema institucional UNESP (widescreen 16:9). Compilar com **`xelatex`** (2 passes). Alinhado com o caderno prático e a lista de exercícios. |
+
+### Acesso Rápido via Google Colab
+
+- **Caderno Prático (Aula 14):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/neylemkeunesp/CienciaDados2026/blob/main/Aula14/Aula14_Pratica.ipynb)
+- **Lista de Exercícios Avaliativos (Entrega no Classroom):** [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/neylemkeunesp/CienciaDados2026/blob/main/Aula14/Lista_Exercicios_Aprendizado_Maquina.ipynb)
 
 ---
 
