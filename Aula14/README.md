@@ -1,0 +1,48 @@
+# Aula 14: Introdução ao Aprendizado de Máquina (Scikit-Learn) (2026)
+
+**Docente Responsável:** Prof. Dr. Ney Lemke  
+**Instituição:** UNESP -- Instituto de Biociências de Botucatu (IBB)  
+**Cursos:** Física Médica / Ciências Biológicas / Pós-Graduação  
+**Disciplina:** Ciência dos Dados I: Análise Exploratória
+
+---
+
+## Apresentação da Aula 14
+
+A **Aula 14** é a aula de **fechamento do curso** e **introdução ao próximo curso** (dedicado a Aprendizado de Máquina). O foco é panorâmico — **não** se aprofunda em regularização, validação cruzada ou pipelines.
+
+### Roteiro das 7 Seções
+
+1. **§1 O que é Aprendizado de Máquina?** — definição + 4 exemplos cotidianos (Netflix, spam, segmentação, fraude) + fronteira com Estatística.
+2. **§2 As duas grandes classes** — supervisionado (classif./regressão) vs não-supervisionado (clusterização/redução de dim.).
+3. **§3 Estrutura do Scikit-Learn** — Estimator API (`fit` / `predict` / `transform`) + tabela dos 6 módulos principais.
+4. **§4 Exemplo K-Means (não-supervisionado)** — `KMeans(k=3)` agrupa carros em 3 perfis (eco/médio/potente).
+5. **§5 Exemplo Regressão Logística (supervisionado)** — classifica caro/barato com 89% de acurácia, matriz de confusão.
+6. **§6 Exercício integrado** — prever 3 carros novos (econômico/médio/premium) com `clf.predict_proba`.
+7. **§7 Fechamento** — resumo do que vimos + lista do que **não** vimos (cross-val, regularização, pipelines, RF, redes neurais) + refs para o próximo curso.
+
+### Ferramentas Python Utilizadas
+
+- **scikit-learn**: `StandardScaler`, `KMeans`, `LogisticRegression`, `accuracy_score`, `confusion_matrix`
+- **pandas**: leitura CSV, `dropna`, `pd.to_numeric`
+- **numpy**: arrays (demo toy de 6 pontos)
+- **matplotlib**: visualização (K-Means scatter + matriz confusão heatmap)
+- **seaborn**: heatmap da matriz de confusão
+
+---
+
+## Estrutura de Arquivos da Aula 14
+
+| Arquivo | Tipo / Formato | Descrição e Finalidade |
+| :--- | :---: | :--- |
+| **[`Aula14_Pratica.ipynb`](Aula14_Pratica.ipynb)** | Caderno Jupyter | **Caderno Prático Mestre (Hands-on)**: 12 células em 7 seções. Demo toy (6 pontos) + K-Means nos carros + classificação alto/baixo + exercício integrado. |
+| **[`slides_aula14.tex`](slides_aula14.tex)** | LaTeX Beamer | Código-fonte das lâminas no tema institucional UNESP (widescreen 16:9). Compilar com **`xelatex`** (2 passes). 11 páginas em 7 seções alinhadas com o caderno. |
+
+---
+
+## Como Reproduzir o Caderno Localmente
+
+```bash
+pip install scikit-learn pandas numpy matplotlib seaborn jupyter
+jupyter lab Aula14_Pratica.ipynb
+```
