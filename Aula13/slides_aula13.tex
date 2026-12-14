@@ -141,8 +141,9 @@ pearson  = pg.pairwise_corr(corr_df, method='pearson')
 spearman = pg.pairwise_corr(corr_df, method='spearman')
   \end{lstlisting}
 
-  \begin{block}{Diagnostico de outliers}
-    Se $|r| \ll |\rho|$ em magnitude: outliers estao ``puxando'' a reta --- Spearman e' mais confiavel.
+  \begin{block}{Quando $r$ e $\rho$ divergem}
+    $|\rho| > |r|$: relacao monotonica porem \textbf{curva}. $|r| > |\rho|$: poucos pontos extremos inflam $r$.
+    Com 28 pares testados, corrigir p-valores (Holm).
   \end{block}
 \end{frame}
 
@@ -160,7 +161,7 @@ print(model.summary())   # tabela completa: coef, R^2, p-valor
     Para o dataset \texttt{Automobile price data}:
     \begin{itemize}
       \item \textbf{$R^2 = 0.76$} (simples) e \textbf{$R^2_{\text{aj}} = 0.80$} (multipla).
-      \item Cada 1 unidade extra de \texttt{engine-size} $\Rightarrow$ +US\$? no preco.
+      \item Cada 1 unidade extra de \texttt{engine-size} $\Rightarrow$ +US\$167 no preco.
     \end{itemize}
   \end{block}
 \end{frame}
@@ -184,6 +185,31 @@ print(model.summary())   # tabela completa: coef, R^2, p-valor
           \item Pontos longe do cluster $\Rightarrow$ alta leverage.
         \end{itemize}
         \textbf{Solucao:} $\log(\text{price})$ estabiliza variancia.
+      \end{block}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+\begin{frame}[fragile]{Ajuste Nao Linear: Preco x Potencia}
+  \begin{lstlisting}
+loglog = smf.ols('np.log(price) ~ np.log(hp)', data=dh).fit()
+from scipy.optimize import curve_fit      # alternativa: MQ nao lineares
+(a, b), _ = curve_fit(lambda x, a, b: a * x**b, dh.hp, dh.price)
+  \end{lstlisting}
+  \begin{columns}
+    \begin{column}{0.5\textwidth}
+      \textbf{Lei de potencia:} $\text{price} \approx 37 \cdot HP^{1.25}$
+      \begin{itemize}
+        \item Elasticidade: \textbf{+1\% HP $\Rightarrow$ +1.25\% preco}
+        \item IC95\% do expoente: [1.14; 1.37] (exclui 1)
+        \item Quadratico: $HP^2$ nao significativo ($p = 0.26$)
+      \end{itemize}
+    \end{column}
+    \begin{column}{0.48\textwidth}
+      \begin{block}{Licao}
+        $R^2$ quase igual ($\approx 0.66$), mas o log-log tem \textbf{menor erro em CV}
+        e \textbf{residuos mais homogeneos} (Breusch-Pagan). Compare modelos na
+        \textbf{mesma escala} (US\$), nao so' pelo $R^2$.
       \end{block}
     \end{column}
   \end{columns}

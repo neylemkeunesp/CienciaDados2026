@@ -23,7 +23,7 @@ A aula percorre um caminho completo de análise de dados em **10 seções**, com
 3. **§4 Testes Não-Paramétricos**: Mann-Whitney U + correlação rank-biserial, Kruskal-Wallis + **Dunn post-hoc** (scikit-posthocs). Discute por que Welch e Mann-Whitney **discordam** em gas × diesel (evidência fraca para A1).
 4. **§5 Premissas + Qui-Quadrado**: **QQ-plot** (diagnóstico visual de normalidade), log-transformação, **χ²** de independência (fuel-type × aspiration) com/sem Yates + **Fisher exato** (esperado < 5) + V de Cramer.
 5. **§6 Correlação com Significância**: **Pearson** vs **Spearman** com p-valores (pingouin) e **correção de Holm**; heatmaps divergentes lado a lado; divergência |r−ρ| como diagnóstico de não-linearidade/outliers.
-6. **§7 Modelo Preditivo**: regressão linear simples `price ~ engine-size` (R² = 0.76) + múltipla (R² aj = 0.80) + **painel 2×2 de diagnóstico de resíduos** + testes formais (**Breusch-Pagan, Durbin-Watson, VIF**) + **validação holdout** (train/test split).
+6. **§7 Modelo Preditivo**: regressão linear simples `price ~ engine-size` (R² = 0.76) + múltipla (R² aj = 0.80) + **painel 2×2 de diagnóstico de resíduos** + testes formais (**Breusch-Pagan, Durbin-Watson, VIF**) + **validação holdout** (train/test split) + **ajuste não linear** `price ~ horsepower` (quadrático, exponencial, lei de potência via log-log e `curve_fit`, teste da constante aditiva `c + a·HP^b`, comparados por AIC e validação cruzada).
 7. **§8 Exercícios Avaliativos**: 3 problemas estruturados com **rubrica em 4 níveis** (0-3 pontos), disponibilizados no caderno dedicado **[`Lista_Exercicios_Estatistica_Inferencial.ipynb`](Lista_Exercicios_Estatistica_Inferencial.ipynb)**.
 8. **§9 Síntese**: mapa lógico do notebook + checklist de 10 passos + ferramentas Python utilizadas.
 9. **§10 Para Saber Mais**: referências bibliográficas (Field, Kutner, Montgomery) + comando de instalação dos pacotes.
@@ -44,7 +44,7 @@ A aula percorre um caminho completo de análise de dados em **10 seções**, com
 
 | Arquivo | Tipo / Formato | Descrição e Finalidade |
 | :--- | :---: | :--- |
-| **[`Aula13_Pratica.ipynb`](Aula13_Pratica.ipynb)** | Caderno Jupyter | **Caderno Prático Mestre (Hands-on)**: 37 células em 10 seções, com figuras embutidas (QQ-plot, heatmaps divergentes, scatter com reta OLS, painel de diagnóstico). Executado em ambiente reprodutível (venv com versões fixadas em §10). |
+| **[`Aula13_Pratica.ipynb`](Aula13_Pratica.ipynb)** | Caderno Jupyter | **Caderno Prático Mestre (Hands-on)**: 43 células em 10 seções, com figuras embutidas (QQ-plot, heatmaps divergentes, scatter com reta OLS, painel de diagnóstico, curvas não lineares). Executado em ambiente reprodutível (venv com versões fixadas em §10). |
 | **[`Lista_Exercicios_Estatistica_Inferencial.ipynb`](Lista_Exercicios_Estatistica_Inferencial.ipynb)** | Caderno Jupyter | **Caderno Avaliativo do Estudante**: 3 exercícios estruturados (Welch t-test + Cohen's d, ANOVA + Tukey HSD + η², regressão log-linear + diagnóstico de resíduos) sem gabarito, com identificação do aluno, rubrica (0–3 pts) e checklist para submissão no Google Classroom. |
 | **[`slides_aula13.tex`](slides_aula13.tex)** | LaTeX Beamer | Código-fonte das lâminas da aula no tema institucional UNESP (widescreen 16:9). Compilar com **`xelatex`** (2 passes). Estrutura em 8 seções alinhadas com o caderno. |
 
